@@ -1,0 +1,470 @@
+/*!
+ * Carib Motion — reusable UI motion primitives.
+ * v1.0.0 · MIT
+ *
+ * This file owns motion tokens and the behaviour of every
+ * `data-*` opt-in. Page layout and brand colours live in your
+ * own stylesheet — see demo.css for a reference implementation.
+ */
+
+/* ── Motion tokens ───────────────────────────────────────────── */
+
+:root {
+  --dur-fast: 160ms;
+  --dur: 260ms;
+  --dur-slow: 620ms;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* JS overrides this on <html> when configured. */
+  --motion-intensity: 1;
+  --reveal-y: 26px;
+  --reveal-x: 26px;
+
+  --spot-size: 340px;
+  --cursor-color: #0b1d2e;
+}
+
+/* ── Reduced motion + global opt-out ─────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.has-js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-tilt] {
+    transform: none;
+  }
+}
+
+html.motion-disabled *,
+html.motion-disabled *::before,
+html.motion-disabled *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
+html.motion-disabled {
+  scroll-behavior: auto;
+}
+
+html.motion-disabled [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+html.motion-disabled [data-tilt] {
+  transform: none;
+}
+
+/* ── 1. Magnetic ─────────────────────────────────────────────── */
+
+[data-magnetic] {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition: transform var(--dur) var(--ease-out);
+  will-change: transform;
+  touch-action: manipulation;
+}
+
+[data-magnetic].is-magnetic-moving {
+  transition-duration: 80ms;
+}
+
+/* ── 2. Cursor spotlight ─────────────────────────────────────── */
+
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spotlight]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    var(--spot-size) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-color, color-mix(in srgb, #6fd3c7 26%, transparent)),
+    transparent 68%
+  );
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+[data-spotlight].is-spotlit::after {
+  opacity: 1;
+}
+
+[data-spotlight] > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (pointer: coarse) {
+  [data-spotlight]::after {
+    display: none;
+  }
+}
+
+/* ── 3. 3D tilt ──────────────────────────────────────────────── */
+
+[data-tilt] {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    scale(var(--tilt-scale, 1));
+  transform-style: preserve-3d;
+  transition:
+    transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+  will-change: transform;
+}
+
+[data-tilt].is-tilting {
+  transition-duration: 80ms;
+}
+
+[data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare, 0);
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.34),
+    transparent 48%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+[data-tilt] .tilt-layer {
+  position: relative;
+  z-index: 3;
+  transform: translateZ(28px);
+  transform-style: preserve-3d;
+}
+
+@media (pointer: coarse) {
+  [data-tilt] {
+    transform: none;
+  }
+}
+
+/* ── 4. Scroll reveal ────────────────────────────────────────── */
+
+html.has-js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y), 0);
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.has-js [data-reveal='fade'] {
+  transform: none;
+}
+
+html.has-js [data-reveal='left'] {
+  transform: translate3d(calc(var(--reveal-x) * -1), 0, 0);
+}
+
+html.has-js [data-reveal='right'] {
+  transform: translate3d(var(--reveal-x), 0, 0);
+}
+
+html.has-js [data-reveal='scale'] {
+  transform: scale(0.94);
+}
+
+html.has-js [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* ── 5. Sticky nav ───────────────────────────────────────────── */
+
+[data-sticky-nav] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
+    backdrop-filter var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out);
+}
+
+/* ── 6. Hover feedback helpers ───────────────────────────────── */
+
+.cm-lift {
+  transition:
+    transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.cm-lift:hover,
+.cm-lift:focus-visible {
+  transform: translateY(-4px);
+}
+
+.cm-zoom {
+  overflow: hidden;
+}
+
+.cm-zoom img,
+.cm-zoom video {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.cm-zoom:hover img,
+.cm-zoom:focus-within img,
+.cm-zoom:hover video,
+.cm-zoom:focus-within video {
+  transform: scale(1.045);
+}
+
+.cm-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cm-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sweep-color, currentColor);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.cm-sweep:hover::before,
+.cm-sweep:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ── 7. Animated dropdown ────────────────────────────────────── */
+
+[data-dropdown] {
+  position: relative;
+}
+
+[data-dropdown-panel] {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 120;
+  min-width: 232px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.985);
+  transform-origin: top right;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out),
+    visibility 0s linear var(--dur);
+}
+
+[data-dropdown].is-open [data-dropdown-panel] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+[data-dropdown-trigger] svg,
+[data-dropdown-trigger] .chev {
+  transition: transform var(--dur) var(--ease-out);
+}
+
+[data-dropdown].is-open [data-dropdown-trigger] .chev {
+  transform: rotate(180deg);
+}
+
+/* ── 8. Custom cursor ────────────────────────────────────────── */
+
+.cm-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  pointer-events: none;
+}
+
+html.cursor-enabled .cm-cursor.is-active {
+  display: block;
+}
+
+.cm-cursor__ring,
+.cm-cursor__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    width var(--dur) var(--ease-out),
+    height var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.cm-cursor__ring {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid color-mix(in srgb, var(--cursor-color) 55%, transparent);
+  background: transparent;
+}
+
+.cm-cursor__dot {
+  width: 5px;
+  height: 5px;
+  background: var(--cursor-color);
+}
+
+.cm-cursor.is-visible .cm-cursor__ring,
+.cm-cursor.is-visible .cm-cursor__dot {
+  opacity: 1;
+}
+
+.cm-cursor.is-interactive .cm-cursor__ring {
+  width: 52px;
+  height: 52px;
+  background: color-mix(in srgb, var(--cursor-color) 8%, transparent);
+  border-color: color-mix(in srgb, var(--cursor-color) 75%, transparent);
+}
+
+.cm-cursor.is-interactive .cm-cursor__dot {
+  width: 4px;
+  height: 4px;
+  opacity: 0.65;
+}
+
+@media (pointer: coarse) {
+  .cm-cursor {
+    display: none !important;
+  }
+}
+
+/* Hide the native cursor only where the custom one is active.
+   Form fields keep their native affordance on purpose. */
+html.cursor-enabled,
+html.cursor-enabled a,
+html.cursor-enabled button,
+html.cursor-enabled [role='button'],
+html.cursor-enabled summary {
+  cursor: none;
+}
+
+html.cursor-enabled input,
+html.cursor-enabled textarea,
+html.cursor-enabled select,
+html.cursor-enabled [contenteditable='true'] {
+  cursor: auto;
+}
+
+/* ── 9. Smooth anchor scrolling ──────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+}
+
+[id] {
+  scroll-margin-top: var(--scroll-offset, 104px);
+}
+
+/* ── 10. Back to top ─────────────────────────────────────────── */
+
+[data-back-to-top] {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 32px);
+  z-index: 90;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-out),
+    visibility 0s linear var(--dur),
+    background-color var(--dur) var(--ease-out);
+}
+
+[data-back-to-top].is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ── Utilities ───────────────────────────────────────────────── */
+
+.cm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cm-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--cm-skip-bg, #0b1d2e);
+  color: var(--cm-skip-ink, #f6f1e8);
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.cm-skip-link:focus-visible {
+  transform: none;
+}
+
+/* Keyboard focus must always be obvious. */
+:where(a, button, [tabindex], summary):focus-visible {
+  outline: 2px solid var(--cm-focus, currentColor);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

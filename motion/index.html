@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carib212 Motion — Ten quiet interactions for a slower kind of luxury</title>
+  <meta name="description" content="A dependency-free motion and interaction kit for the Carib212 villa site: magnetic buttons, cursor spotlight, 3D tilt, scroll reveal, sticky nav, animated dropdowns, custom cursor, smooth scrolling and back-to-top.">
+  <meta name="theme-color" content="#F6F1E8">
+  <meta name="robots" content="noindex,follow">
+  <link rel="canonical" href="https://carib212.com/motion/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Carib212">
+  <meta property="og:title" content="Carib212 Motion — Ten quiet interactions">
+  <meta property="og:description" content="A dependency-free motion kit for the Carib212 villa site. Native APIs, accessibility first, light and dark.">
+  <meta property="og:url" content="https://carib212.com/motion/">
+  <meta property="og:image" content="https://carib212.com/images/overview.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="demo.css">
+
+  <script>
+    /* Set the theme before the first paint so there is no flash. */
+    (function () {
+      try {
+        var stored = localStorage.getItem('carib:theme');
+        var system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var theme = stored || system;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#071418' : '#F6F1E8');
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- Icon sprite · one consistent 1.6 stroke family -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 12h15M13 5l7 7-7 7"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 9l6 6 6-6"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+    </symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16M4 12h16M4 17h16"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6L9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6M10 14L21 3M21 14v7H3V3h7"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ══ Navigation ══════════════════════════════════════════════════════ -->
+  <nav class="site-nav" data-sticky-nav="24" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="logo" href="#top" aria-label="Carib212 Motion, back to top">
+        Carib<span>212</span><small>Motion</small>
+      </a>
+
+      <ul class="nav-links" role="list">
+        <li><a class="nav-link" href="#overview">Overview</a></li>
+        <li>
+          <div class="dropdown nav-dd" data-dropdown>
+            <button class="nav-link" type="button" data-dropdown-trigger aria-expanded="false" aria-controls="effects-menu">
+              Effects
+              <svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+            <ul class="dropdown-panel" id="effects-menu" data-dropdown-panel role="menu" aria-hidden="true" aria-label="Effects">
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#magnetic"><span class="n">01</span><span class="t">Magnetic button</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#spotlight"><span class="n">02</span><span class="t">Cursor spotlight</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#tilt"><span class="n">03</span><span class="t">3D tilt card</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#reveal"><span class="n">04</span><span class="t">Scroll reveal</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#sticky"><span class="n">05</span><span class="t">Sticky navigation</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#hover"><span class="n">06</span><span class="t">Hover feedback</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#dropdowns"><span class="n">07</span><span class="t">Animated dropdown</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#cursor"><span class="n">08</span><span class="t">Custom cursor</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#smooth"><span class="n">09</span><span class="t">Smooth scrolling</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#backtotop"><span class="n">10</span><span class="t">Back to top</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li aria-hidden="true"><div class="dropdown-sep"></div></li>
+              <li role="none"><a class="dropdown-item" role="menuitem" href="#playground"><span class="t">Playground</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            </ul>
+          </div>
+        </li>
+        <li><a class="nav-link" href="#playground">Playground</a></li>
+        <li><a class="nav-link" href="#docs">Docs</a></li>
+      </ul>
+
+      <div class="nav-tools">
+        <button class="icon-btn" type="button" data-cursor-toggle aria-pressed="false" aria-label="Enable custom cursor">
+          <svg aria-hidden="true"><use href="#i-cursor"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">
+          <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="btn btn--ink btn--sm nav-cta" data-magnetic="0.22" href="../index.html">
+          View the stay
+          <svg aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+        <button class="icon-btn nav-burger" type="button" data-mobile-nav-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+          <svg class="icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav" inert aria-label="Mobile navigation">
+    <a href="#overview"><span>00</span>Overview</a>
+    <a href="#magnetic"><span>01</span>Magnetic</a>
+    <a href="#spotlight"><span>02</span>Spotlight</a>
+    <a href="#tilt"><span>03</span>3D tilt</a>
+    <a href="#reveal"><span>04</span>Scroll reveal</a>
+    <a href="#playground"><span>05</span>Playground</a>
+    <a href="#docs"><span>06</span>Docs</a>
+    <a class="btn btn--ink" href="../index.html">View the stay</a>
+  </div>
+
+  <main id="main">
+    <!-- ══ Hero ═════════════════════════════════════════════════════════ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow rise">Ocho Rios · Jamaica — a motion study</p>
+            <h1 id="hero-title" tabindex="-1">
+              <span class="line rise rise-2">A slower</span>
+              <span class="line rise rise-3">kind of <em class="accent-word">luxury.</em></span>
+            </h1>
+            <p class="lede rise rise-4">
+              Ten small interactions, built with the browser's own APIs. Quiet enough for a
+              sea-view apartment, responsive enough for a phone in the sun.
+            </p>
+            <div class="hero-actions rise rise-5">
+              <a class="btn btn--ink" data-magnetic="0.3" href="../index.html#booking-section">
+                Reserve your stay
+                <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+              <a class="btn btn--ghost" data-magnetic="0.2" href="#overview">
+                Explore the kit
+              </a>
+            </div>
+            <div class="hero-meta rise rise-5">
+              <span><b>4.9</b> guest rating</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span>Oceanfront</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span>12 min to Dunn's River</span>
+            </div>
+            <a class="hero-scroll" href="#overview">
+              <span class="bar" aria-hidden="true"></span>
+              Scroll to explore
+            </a>
+          </div>
+
+          <div class="hero-visual rise rise-4">
+            <figure class="hero-photo" data-tilt="6" data-tilt-scale="1.02">
+              <img src="../images/view2.jpg" alt="The Caribbean sea seen from the Carib212 balcony in Ocho Rios" width="900" height="1125" fetchpriority="high">
+              <figcaption class="photo-tag">18.41° N · 77.09° W</figcaption>
+            </figure>
+            <span class="hero-badge">Carib212 · 1BR</span>
+            <div class="hero-card" data-spotlight data-spotlight-size="220">
+              <div class="stars" aria-label="Rated five stars">
+                <svg aria-hidden="true"><use href="#i-star"/></svg>
+                <svg aria-hidden="true"><use href="#i-star"/></svg>
+                <svg aria-hidden="true"><use href="#i-star"/></svg>
+                <svg aria-hidden="true"><use href="#i-star"/></svg>
+                <svg aria-hidden="true"><use href="#i-star"/></svg>
+              </div>
+              <p>"The view does most of the talking."</p>
+              <small>Guest note · March</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Overview ═════════════════════════════════════════════════════ -->
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div data-reveal>
+            <p class="eyebrow">The kit</p>
+            <h2 id="overview-title">Ten interactions,<br><em class="accent-word">one small file.</em></h2>
+          </div>
+          <p class="section-sub" data-reveal style="--reveal-delay:90ms">
+            Native CSS transitions, requestAnimationFrame, IntersectionObserver and pointer events.
+            <strong>No animation library, no build step, no dependencies.</strong> Every effect is opt-in
+            through a data attribute and every one can be switched off in one place.
+          </p>
+        </div>
+
+        <div class="reveal-grid">
+          <article class="reveal-item" data-reveal>
+            <span class="n">01</span>
+            <h3>Native first</h3>
+            <p>Transform and opacity only. IntersectionObserver replaces scroll polling; one rAF frame per pointer move.</p>
+          </article>
+          <article class="reveal-item" data-reveal style="--reveal-delay:90ms">
+            <span class="n">02</span>
+            <h3>Accessible by default</h3>
+            <p>Full keyboard paths, visible focus, inert closed menus, and <kbd>prefers-reduced-motion</kbd> honoured everywhere.</p>
+          </article>
+          <article class="reveal-item" data-reveal style="--reveal-delay:180ms">
+            <span class="n">03</span>
+            <h3>Touch-aware</h3>
+            <p>Magnetic pull, spotlight, tilt and the custom cursor never bind without a fine pointer.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Effects 01–05 ════════════════════════════════════════════════ -->
+    <section class="section section--tint" aria-labelledby="effects-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div data-reveal>
+            <p class="eyebrow">The effects · part one</p>
+            <h2 id="effects-title">Touch, light<br>and <em class="accent-word">depth.</em></h2>
+          </div>
+          <p class="section-sub" data-reveal style="--reveal-delay:90ms">
+            Four pointer-driven effects and one scroll behaviour. Hover states are duplicated for
+            <kbd>:focus-visible</kbd>, so keyboard users see the same feedback.
+          </p>
+        </div>
+
+        <!-- 01 Magnetic -->
+        <article class="effect" id="magnetic" aria-labelledby="magnetic-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">01</span>
+            <h3 class="effect-title" id="magnetic-title">
+              Magnetic button
+              <small>The control leans toward the pointer, then springs home. Strength is a per-element data attribute.</small>
+            </h3>
+            <span class="tag fine-only">pointer: fine</span>
+          </div>
+          <div class="stage">
+            <div class="magnet-grid">
+              <figure class="magnet-item">
+                <button class="btn btn--ink" type="button" data-magnetic="0.16">Gentle pull</button>
+                <figcaption>data-magnetic="0.16"</figcaption>
+              </figure>
+              <figure class="magnet-item">
+                <button class="btn btn--accent" type="button" data-magnetic="0.34">Balanced</button>
+                <figcaption>data-magnetic="0.34"</figcaption>
+              </figure>
+              <figure class="magnet-item">
+                <button class="btn btn--ghost" type="button" data-magnetic="0.62" data-magnetic-max="30">Strong pull</button>
+                <figcaption>data-magnetic="0.62"</figcaption>
+              </figure>
+            </div>
+            <p class="hint fine-only">Move the pointer close — release and it eases back with the global <kbd>--ease-out</kbd> token.</p>
+          </div>
+        </article>
+
+        <!-- 02 Spotlight -->
+        <article class="effect" id="spotlight" aria-labelledby="spotlight-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">02</span>
+            <h3 class="effect-title" id="spotlight-title">
+              Cursor spotlight
+              <small>A soft radial light follows the pointer across a section or card. One gradient layer, no repaint of the content.</small>
+            </h3>
+            <span class="tag fine-only">pointer: fine</span>
+          </div>
+          <div class="spot-stage" data-spotlight data-spotlight-size="420">
+            <div class="spot-grid">
+              <div class="spot-card" data-spotlight>
+                <span class="n">A</span>
+                <h3>Sea view</h3>
+                <p>Wake to the horizon from the living room and the balcony.</p>
+              </div>
+              <div class="spot-card" data-spotlight>
+                <span class="n">B</span>
+                <h3>Work-ready</h3>
+                <p>Fast Wi-Fi, a proper desk, and shade for the laptop.</p>
+              </div>
+              <div class="spot-card" data-spotlight>
+                <span class="n">C</span>
+                <h3>Walkable</h3>
+                <p>Mahogany Beach, cafés and the craft market within minutes.</p>
+              </div>
+            </div>
+            <p class="spot-note fine-only">One CSS custom property pair drives the light: <span class="mono">--spot-x / --spot-y</span></p>
+          </div>
+        </article>
+
+        <!-- 03 Tilt -->
+        <article class="effect" id="tilt" aria-labelledby="tilt-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">03</span>
+            <h3 class="effect-title" id="tilt-title">
+              3D tilt card
+              <small>Rotation is clamped to the card's own angle budget, with a soft-light glare that tracks the pointer.</small>
+            </h3>
+            <span class="tag fine-only">pointer: fine</span>
+          </div>
+          <div class="tilt-grid">
+            <article class="tilt-card" data-tilt="9" data-tilt-scale="1.03">
+              <div class="media">
+                <img src="../images/living.avif" alt="Living area with sea view at Carib212" width="800" height="600" loading="lazy">
+                <span class="price">from $185 / night</span>
+              </div>
+              <div class="body">
+                <h3>The Ocean Suite</h3>
+                <p>King bed, sea-facing balcony, blackout curtains.</p>
+              </div>
+            </article>
+            <article class="tilt-card" data-tilt="12" data-tilt-scale="1.04">
+              <div class="media">
+                <img src="../images/bedroom.avif" alt="King bedroom with ocean light" width="800" height="600" loading="lazy">
+                <span class="price">from $165 / night</span>
+              </div>
+              <div class="body">
+                <h3>Garden Room</h3>
+                <p>Quiet, cool, and a short walk from the pool.</p>
+              </div>
+            </article>
+            <article class="tilt-card" data-tilt="7" data-tilt-scale="1.02">
+              <div class="media">
+                <img src="../images/patio.jpg" alt="Private patio at Carib212" width="800" height="600" loading="lazy">
+                <span class="price">from $195 / night</span>
+              </div>
+              <div class="body">
+                <h3>The Terrace</h3>
+                <p>Outdoor dining, sunset light, room for six.</p>
+              </div>
+            </article>
+          </div>
+          <p class="hint fine-only">Angle budget: <kbd>data-tilt="9"</kbd> · hover scale: <kbd>data-tilt-scale="1.03"</kbd></p>
+        </article>
+
+        <!-- 04 Reveal -->
+        <article class="effect" id="reveal" aria-labelledby="reveal-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">04</span>
+            <h3 class="effect-title" id="reveal-title">
+              Scroll reveal
+              <small>Each element enters once, then the observer lets go. Variants: up, fade, left, right, scale.</small>
+            </h3>
+            <span class="tag">IntersectionObserver</span>
+          </div>
+          <div class="stage reveal-stage">
+            <div class="reveal-grid">
+              <article class="reveal-item" data-reveal>
+                <span class="n">1 / 3</span>
+                <h3>Fade up</h3>
+                <p>The default. 26 px of travel, scaled by the global intensity setting.</p>
+              </article>
+              <article class="reveal-item" data-reveal="left" style="--reveal-delay:120ms">
+                <span class="n">2 / 3</span>
+                <h3>From the side</h3>
+                <p>Direction is a variant, timing is a custom property.</p>
+              </article>
+              <article class="reveal-item" data-reveal="scale" style="--reveal-delay:240ms">
+                <span class="n">3 / 3</span>
+                <h3>Scale in</h3>
+                <p>Delays stagger at 120 ms so the group reads as a sequence.</p>
+              </article>
+            </div>
+            <div class="reveal-toolbar">
+              <button class="btn btn--ghost btn--sm" type="button" data-reveal-replay>
+                Replay entrance
+                <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
+              <span class="hint" style="margin:0">Revealed elements are never re-hidden on scroll.</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 05 Sticky -->
+        <article class="effect" id="sticky" aria-labelledby="sticky-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">05</span>
+            <h3 class="effect-title" id="sticky-title">
+              Sticky navigation
+              <small>The bar is always there; only its surface changes at the threshold. The page above demonstrates it — scroll a little.</small>
+            </h3>
+            <span class="tag">passive scroll · rAF</span>
+          </div>
+          <div class="stage">
+            <div class="sticky-panel">
+              <div class="sticky-frame" data-sticky-demo>
+                <div class="fake-nav" data-fake-nav>
+                  <span class="pill" aria-hidden="true"></span>
+                  Carib212
+                  <span class="fake-link">Scroll me</span>
+                </div>
+                <div class="sticky-scroll" data-sticky-scroll tabindex="0" aria-label="Scrollable demonstration of a sticky navigation bar">
+                  <p>07:10 — Coffee on the balcony. The light is doing the thing it does.</p>
+                  <p>08:40 — A short walk to Mahogany Beach before the heat.</p>
+                  <p>10:15 — Back to the desk. Sea view, fast Wi-Fi, no meetings.</p>
+                  <p>12:30 — Lunch in town; the craft market is two streets over.</p>
+                  <p>15:00 — Dunn's River Falls, twelve minutes away.</p>
+                  <p>18:20 — Sundown from the terrace. The bar is now opaque.</p>
+                  <p>20:00 — Dinner, then nothing in particular.</p>
+                </div>
+              </div>
+              <div class="sticky-copy">
+                <div class="state-chips">
+                  <span class="state-chip is-on" data-state-top>At the top</span>
+                  <span class="state-chip" data-state-stuck>is-stuck</span>
+                </div>
+                <p class="section-sub">
+                  The real navigation above uses the same <strong>data-sticky-nav</strong> hook:
+                  a transparent bar over the hero, then a blurred sand surface, a hairline and a
+                  long soft shadow. Height and padding transition together, so nothing jumps.
+                </p>
+                <p class="hint" style="text-align:left;margin:0">Scroll inside the small frame to watch the state flip.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══ Effects 06–10 ════════════════════════════════════════════════ -->
+    <section class="section" aria-labelledby="effects-two-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div data-reveal>
+            <p class="eyebrow">The effects · part two</p>
+            <h2 id="effects-two-title">Feedback, menus<br>and <em class="accent-word">wayfinding.</em></h2>
+          </div>
+          <p class="section-sub" data-reveal style="--reveal-delay:90ms">
+            The quieter half: hover confirmation, a dropdown that behaves like a menu,
+            an optional cursor, anchor scrolling with the nav offset baked in, and a way back.
+          </p>
+        </div>
+
+        <!-- 06 Hover -->
+        <article class="effect" id="hover" aria-labelledby="hover-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">06</span>
+            <h3 class="effect-title" id="hover-title">
+              Hover feedback
+              <small>Every interactive surface answers on hover <em>and</em> focus. Movement is 2–4 px, never a layout shift.</small>
+            </h3>
+            <span class="tag">CSS only</span>
+          </div>
+          <div class="stage">
+            <div class="hover-grid">
+              <div class="hover-col">
+                <h3>Links</h3>
+                <div class="hover-links">
+                  <a class="hover-link" href="#tilt">The rooms <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                  <a class="hover-link" href="#spotlight">The light <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                  <a class="hover-link" href="#docs">The documentation <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                </div>
+              </div>
+              <div class="hover-col">
+                <h3>Media</h3>
+                <a class="hover-media cm-zoom cm-lift" href="#playground">
+                  <img src="../images/kitchen.jpg" alt="Open-plan kitchen at Carib212" width="800" height="600" loading="lazy">
+                  <span>Take the tour</span>
+                </a>
+              </div>
+              <div class="hover-col">
+                <h3>Chips</h3>
+                <div class="chip-row">
+                  <button class="chip" type="button">Oceanfront</button>
+                  <button class="chip" type="button">Fast Wi-Fi</button>
+                  <button class="chip" type="button">Parking</button>
+                  <button class="chip" type="button">Beach</button>
+                  <button class="chip" type="button">Work desk</button>
+                </div>
+                <p class="hint" style="text-align:left">Hover and tab through — the fill, lift and arrow all share one duration token.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 07 Dropdown -->
+        <article class="effect" id="dropdowns" aria-labelledby="dropdowns-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">07</span>
+            <h3 class="effect-title" id="dropdowns-title">
+              Animated dropdown
+              <small>Hover on desktop, click anywhere, arrow keys inside, Escape to close. Closed panels are inert, not just invisible.</small>
+            </h3>
+            <span class="tag">ARIA menu pattern</span>
+          </div>
+          <div class="stage">
+            <div class="dd-row">
+              <div class="dropdown" data-dropdown>
+                <button class="dd-trigger" type="button" data-dropdown-trigger aria-expanded="false" aria-controls="stay-menu">
+                  Plan a stay
+                  <svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="dropdown-panel dd-panel" id="stay-menu" data-dropdown-panel role="menu" aria-hidden="true" aria-label="Plan a stay">
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="#tilt"><span class="t">Rooms &amp; rates</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="#spotlight"><span class="t">Amenities</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="#hover"><span class="t">The local guide</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+                  <li aria-hidden="true"><div class="dropdown-sep"></div></li>
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="../index.html#booking-section"><span class="t">Check availability</span><svg aria-hidden="true"><use href="#i-external"/></svg></a></li>
+                </ul>
+              </div>
+
+              <div class="dropdown" data-dropdown data-dropdown-hover="false">
+                <button class="dd-trigger" type="button" data-dropdown-trigger aria-expanded="false" aria-controls="sort-menu">
+                  Click-only menu
+                  <svg class="chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+                <ul class="dropdown-panel dd-panel" id="sort-menu" data-dropdown-panel role="menu" aria-hidden="true" aria-label="Sort by">
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="#reveal"><span class="t">Newest first</span></a></li>
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="#reveal"><span class="t">Price, low to high</span></a></li>
+                  <li role="none"><a class="dropdown-item" role="menuitem" href="#reveal"><span class="t">Guest rating</span></a></li>
+                </ul>
+              </div>
+            </div>
+            <p class="dd-meta">The first menu opens on hover or click. The second has <code>data-dropdown-hover="false"</code>. Both close on outside click and restore focus to their trigger.</p>
+          </div>
+        </article>
+
+        <!-- 08 Cursor -->
+        <article class="effect" id="cursor" aria-labelledby="cursor-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">08</span>
+            <h3 class="effect-title" id="cursor-title">
+              Custom cursor
+              <small>Optional and remembered. A dot tracks instantly, a ring trails behind and grows over anything interactive.</small>
+            </h3>
+            <span class="tag fine-only">opt-in · desktop</span>
+          </div>
+          <div class="stage">
+            <div class="cursor-panel">
+              <div>
+                <div class="switch-row">
+                  <span class="switch-copy">
+                    <strong>Custom cursor</strong>
+                    <span>Hidden on touch and when reduced motion is requested.</span>
+                  </span>
+                  <button class="switch" type="button" data-cursor-toggle aria-pressed="false" aria-label="Enable custom cursor"></button>
+                </div>
+                <div class="switch-row">
+                  <span class="switch-copy">
+                    <strong>Dark mode</strong>
+                    <span>Paired palettes; contrast checked separately.</span>
+                  </span>
+                  <button class="switch" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme"></button>
+                </div>
+                <p class="hint fine-only" style="text-align:left">The preference is stored in <kbd>localStorage</kbd>. Form fields always keep the native cursor.</p>
+              </div>
+              <div class="cursor-preview" aria-hidden="true">
+                <div>
+                  <svg><use href="#i-cursor"/></svg>
+                  Move across the page
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 09 Smooth scroll -->
+        <article class="effect" id="smooth" aria-labelledby="smooth-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">09</span>
+            <h3 class="effect-title" id="smooth-title">
+              Smooth scrolling
+              <small>Anchor links glide to their target, offset by the sticky bar's live height. Focus moves too, for screen readers.</small>
+            </h3>
+            <span class="tag">native scrollTo</span>
+          </div>
+          <div class="stage">
+            <div class="anchor-row">
+              <a href="#magnetic"><span class="n">01</span>Magnetic</a>
+              <a href="#spotlight"><span class="n">02</span>Spotlight</a>
+              <a href="#tilt"><span class="n">03</span>Tilt</a>
+              <a href="#reveal"><span class="n">04</span>Reveal</a>
+              <a href="#docs"><span class="n">→</span>Docs</a>
+              <a href="#top"><span class="n">↑</span>Top</a>
+            </div>
+            <p class="hint">No offset fudge: the nav height is measured at click time.</p>
+          </div>
+        </article>
+
+        <!-- 10 Back to top -->
+        <article class="effect" id="backtotop" aria-labelledby="backtotop-title">
+          <div class="effect-head">
+            <span class="effect-num" aria-hidden="true">10</span>
+            <h3 class="effect-title" id="backtotop-title">
+              Back to top
+              <small>Appears after 560 px, leaves the tab order while hidden, and returns focus to the page heading.</small>
+            </h3>
+            <span class="tag">fixed · 50 px</span>
+          </div>
+          <div class="stage">
+            <div class="top-panel">
+              <div class="copy">
+                <p class="section-sub">
+                  The floating control sits below the navigation and above the content, with a
+                  44 px+ hit area and a visible focus ring. It is the button in the bottom-right
+                  corner of this page.
+                </p>
+              </div>
+              <div class="top-demo" aria-hidden="true">
+                <span class="ghost-btn"><svg style="width:20px;height:20px"><use href="#i-up"/></svg></span>
+              </div>
+              <button class="btn btn--ghost btn--sm" type="button" data-demo-scroll>Scroll to reveal it</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══ Playground ═══════════════════════════════════════════════════ -->
+    <section class="section section--tint" id="playground" aria-labelledby="playground-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div data-reveal>
+            <p class="eyebrow">Playground</p>
+            <h2 id="playground-title">Tune the <em class="accent-word">tempo.</em></h2>
+          </div>
+          <p class="section-sub" data-reveal style="--reveal-delay:90ms">
+            Duration, intensity and easing are tokens, not magic numbers. Move a slider and the
+            whole page follows — including the magnetic buttons and tilt cards.
+          </p>
+        </div>
+
+        <div class="playground" data-reveal>
+          <div class="controls">
+            <div class="control">
+              <label for="ctl-duration">Duration scale</label>
+              <output id="out-duration" for="ctl-duration">1.00×</output>
+              <input id="ctl-duration" type="range" min="0.5" max="2" step="0.05" value="1">
+            </div>
+            <div class="control">
+              <label for="ctl-intensity">Motion intensity</label>
+              <output id="out-intensity" for="ctl-intensity">1.00</output>
+              <input id="ctl-intensity" type="range" min="0" max="1.5" step="0.05" value="1">
+            </div>
+            <div class="control">
+              <label for="ctl-easing">Easing curve</label>
+              <output id="out-easing" for="ctl-easing">ease-out</output>
+              <select id="ctl-easing">
+                <option value="out" selected>Ease out — settled</option>
+                <option value="inout">Ease in-out — symmetric</option>
+                <option value="spring">Spring — a little overshoot</option>
+                <option value="linear">Linear — mechanical</option>
+              </select>
+            </div>
+            <div class="switch-row">
+              <span class="switch-copy">
+                <strong>Motion enabled</strong>
+                <span>Off behaves like <kbd>prefers-reduced-motion</kbd>.</span>
+              </span>
+              <button class="switch" type="button" data-motion-switch aria-pressed="true" aria-label="Disable motion"></button>
+            </div>
+            <div class="playground-actions">
+              <button class="btn btn--ghost btn--sm" type="button" data-playground-reset>Reset to defaults</button>
+            </div>
+          </div>
+
+          <div class="playground-preview" data-spotlight>
+            <span class="demo-dot" aria-hidden="true"></span>
+            <button class="btn btn--ink" type="button" data-magnetic="0.4">Feel the pull</button>
+            <p>Adjust intensity, then hover this button. Changes apply live.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Docs ═════════════════════════════════════════════════════════ -->
+    <section class="section" id="docs" aria-labelledby="docs-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div data-reveal>
+            <p class="eyebrow">Documentation</p>
+            <h2 id="docs-title">Drop in,<br><em class="accent-word">opt in.</em></h2>
+          </div>
+          <p class="section-sub" data-reveal style="--reveal-delay:90ms">
+            Two files. No package manager. The library is a single ES module, and every effect is
+            driven by markup, so the site keeps working if a script fails to load.
+          </p>
+        </div>
+
+        <div class="docs-grid">
+          <div class="doc-card" data-reveal>
+            <h3>1 · Install</h3>
+            <p>Copy <code>motion/</code> into your project and reference both files.</p>
+            <pre><code><span class="tok-c">&lt;!-- in &lt;head&gt; --&gt;</span>
+&lt;<span class="tok-t">link</span> <span class="tok-a">rel</span>=<span class="tok-s">"stylesheet"</span> <span class="tok-a">href</span>=<span class="tok-s">"motion/motion.css"</span>&gt;
+
+<span class="tok-c">&lt;!-- before &lt;/body&gt; --&gt;</span>
+&lt;<span class="tok-t">script</span> <span class="tok-a">type</span>=<span class="tok-s">"module"</span> <span class="tok-a">src</span>=<span class="tok-s">"motion/motion.js"</span>&gt;&lt;/<span class="tok-t">script</span>&gt;</code></pre>
+            <p class="docs-note">
+              <svg aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Serve over HTTP. ES modules do not load from <code>file://</code>; the site's existing server is fine.</span>
+            </p>
+          </div>
+
+          <div class="doc-card" data-reveal style="--reveal-delay:90ms">
+            <h3>2 · Opt in</h3>
+            <p>Add a data attribute. Options are element attributes; defaults are sensible.</p>
+            <table class="doc-table">
+              <thead>
+                <tr><th>Attribute</th><th>Options</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>data-magnetic</code></td><td>strength · <code>data-magnetic-max</code></td></tr>
+                <tr><td><code>data-spotlight</code></td><td><code>--spot-color</code> · <code>data-spotlight-size</code></td></tr>
+                <tr><td><code>data-tilt</code></td><td>max degrees · <code>data-tilt-scale</code></td></tr>
+                <tr><td><code>data-reveal</code></td><td>up · fade · left · right · scale</td></tr>
+                <tr><td><code>data-sticky-nav</code></td><td>scroll threshold in px</td></tr>
+                <tr><td><code>data-dropdown</code></td><td><code>data-dropdown-hover</code></td></tr>
+                <tr><td><code>data-cursor-toggle</code></td><td>any button</td></tr>
+                <tr><td><code>data-back-to-top</code></td><td>show-after threshold</td></tr>
+                <tr><td><code>data-theme-toggle</code></td><td>any button</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="doc-card" data-reveal>
+            <h3>3 · Configure</h3>
+            <p>Tokens live on <code>:root</code>; runtime settings go through one function.</p>
+            <pre><code><span class="tok-c">// global tokens</span>
+:root {
+  --dur: <span class="tok-s">260ms</span>;
+  --dur-slow: <span class="tok-s">620ms</span>;
+  --ease-out: <span class="tok-s">cubic-bezier(.22,1,.36,1)</span>;
+}
+
+<span class="tok-c">// runtime</span>
+<span class="tok-t">import</span> { motion, configureMotion } <span class="tok-t">from</span> <span class="tok-s">'./motion.js'</span>;
+
+configureMotion({ intensity: <span class="tok-s">0.8</span>, duration: <span class="tok-s">1.2</span>, easing: <span class="tok-s">'spring'</span> });
+motion.replayReveals();
+motion.setCursorEnabled(<span class="tok-s">true</span>);
+motion.destroy(); <span class="tok-c">// before a client-side route swap</span></code></pre>
+          </div>
+
+          <div class="doc-card" data-reveal style="--reveal-delay:90ms">
+            <h3>4 · Guardrails</h3>
+            <p>What the kit does without being asked.</p>
+            <ul class="doc-list">
+              <li>Skips pointer effects on coarse pointers and when reduced motion is set.</li>
+              <li>Uses transform and opacity; no width, height or top animation.</li>
+              <li>Batches pointer moves into one requestAnimationFrame.</li>
+              <li>Unobserves revealed elements; one listener per feature, aborted on destroy.</li>
+              <li>Returns focus after menus close and anchors jump.</li>
+              <li>Keeps content visible when JavaScript is unavailable.</li>
+            </ul>
+          </div>
+
+          <div class="doc-card" data-reveal>
+            <h3>5 · Files &amp; tests</h3>
+            <p>The demo is also the test fixture. Playwright covers the behaviour in a real browser.</p>
+            <pre><code>motion/
+  motion.css      <span class="tok-c"># tokens + primitives</span>
+  motion.js       <span class="tok-c"># ES module, auto-boots</span>
+  demo.css        <span class="tok-c"># this page only</span>
+  index.html      <span class="tok-c"># showcase + docs</span>
+  README.md       <span class="tok-c"># integration notes</span>
+
+<span class="tok-c"># from the repo root</span>
+npx playwright test tests/motion.spec.js</code></pre>
+          </div>
+
+          <div class="doc-card" data-reveal style="--reveal-delay:90ms">
+            <h3>6 · Production notes</h3>
+            <p>Worth knowing before you ship.</p>
+            <ul class="doc-list">
+              <li>The hidden state is scoped to <code>html.has-js</code>, so no-JS visitors see everything.</li>
+              <li>Drop <code>demo.css</code>; it is not part of the library.</li>
+              <li>Set <code>--spot-color</code> and <code>--cursor-color</code> to match your palette.</li>
+              <li>Call <code>motion.refresh()</code> after injecting new markup.</li>
+              <li>Respect the browser's own smooth-scroll preference via the tokens; do not force it.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══ Footer ══════════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <a class="logo" href="#top">Carib<span>212</span></a>
+          <p style="margin-top:14px">Oceanfront one-bedroom in Ocho Rios, Jamaica. This page is the motion kit used across the site.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--ghost" style="border-color:rgba(244,238,227,.3);color:#f4eee3" href="../index.html">The apartment</a>
+          <a class="btn btn--accent" href="../index.html#booking-section">Reserve</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Carib212 · Ocho Rios, St. Ann</span>
+        <span>Native motion · no dependencies</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" data-back-to-top aria-label="Back to top" aria-hidden="true" tabindex="-1">
+    <svg aria-hidden="true"><use href="#i-up"/></svg>
+  </button>
+
+  <script type="module">
+    import { motion, configureMotion, replayReveals } from './motion.js';
+
+    /* ── Mobile navigation (demo-only chrome) ─────────────────── */
+    const burger = document.querySelector('[data-mobile-nav-toggle]');
+    const drawer = document.getElementById('mobileNav');
+    const setMenu = (open) => {
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      burger.classList.toggle('is-open', open);
+      drawer.classList.toggle('is-open', open);
+      drawer.inert = !open;
+      document.body.classList.toggle('menu-open', open);
+    };
+    if (burger && drawer) {
+      burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+      drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
+          setMenu(false);
+          burger.focus();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024 && burger.getAttribute('aria-expanded') === 'true') setMenu(false);
+      });
+    }
+
+    /* ── Scroll-reveal replay ─────────────────────────────────── */
+    document.querySelectorAll('[data-reveal-replay]').forEach((button) => {
+      button.addEventListener('click', () => replayReveals(document));
+    });
+
+    /* ── Sticky demo: internal scroll frame ───────────────────── */
+    const frame = document.querySelector('[data-sticky-demo]');
+    if (frame) {
+      const scroller = frame.querySelector('[data-sticky-scroll]');
+      const fakeNav = frame.querySelector('[data-fake-nav]');
+      const chipTop = document.querySelector('[data-state-top]');
+      const chipStuck = document.querySelector('[data-state-stuck]');
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const stuck = scroller.scrollTop > 12;
+        fakeNav.classList.toggle('is-stuck', stuck);
+        chipTop.classList.toggle('is-on', !stuck);
+        chipStuck.classList.toggle('is-on', stuck);
+      };
+      scroller.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      }, { passive: true });
+      update();
+    }
+
+    /* ── Playground ───────────────────────────────────────────── */
+    const $ = (selector) => document.querySelector(selector);
+    const duration = $('#ctl-duration');
+    const intensity = $('#ctl-intensity');
+    const easing = $('#ctl-easing');
+    const outDuration = $('#out-duration');
+    const outIntensity = $('#out-intensity');
+    const outEasing = $('#out-easing');
+    const motionSwitch = $('[data-motion-switch]');
+    let motionEnabled = true;
+
+    const READABLE_EASING = { out: 'ease-out', inout: 'ease-in-out', spring: 'spring', linear: 'linear' };
+
+    function syncPlayground() {
+      if (!duration) return;
+      const durationValue = Number(duration.value);
+      const intensityValue = Number(intensity.value);
+      configureMotion({
+        duration: durationValue,
+        intensity: intensityValue,
+        easing: easing.value,
+        enabled: motionEnabled,
+      });
+      outDuration.textContent = `${durationValue.toFixed(2)}×`;
+      outIntensity.textContent = intensityValue.toFixed(2);
+      outEasing.textContent = READABLE_EASING[easing.value] ?? easing.value;
+      motionSwitch.setAttribute('aria-pressed', String(motionEnabled));
+      motionSwitch.setAttribute('aria-label', motionEnabled ? 'Disable motion' : 'Enable motion');
+      document.documentElement.classList.toggle('motion-disabled', !motionEnabled);
+    }
+
+    if (duration) {
+      [duration, intensity, easing].forEach((control) => control.addEventListener('input', syncPlayground));
+      motionSwitch.addEventListener('click', () => {
+        motionEnabled = !motionEnabled;
+        syncPlayground();
+      });
+      $('[data-playground-reset]').addEventListener('click', () => {
+        duration.value = '1';
+        intensity.value = '1';
+        easing.value = 'out';
+        motionEnabled = true;
+        syncPlayground();
+      });
+      syncPlayground();
+    }
+
+    /* ── Back-to-top demo trigger ─────────────────────────────── */
+    document.querySelectorAll('[data-demo-scroll]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = window.scrollY + Math.round(window.innerHeight * 0.9);
+        window.scrollTo({
+          top: target,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+      });
+    });
+
+    /* ── Footer year ──────────────────────────────────────────── */
+    document.querySelectorAll('[data-year]').forEach((node) => {
+      node.textContent = String(new Date().getFullYear());
+    });
+
+    /* Expose the module for manual testing in the console. */
+    window.CaribMotion = motion;
+  </script>
+</body>
+</html>
